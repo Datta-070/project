@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Anatomy Mapping for EEG and BioWell</title>
+    <style>
+      /* ===== GLOBAL ===== */
+      body {
+        margin: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: linear-gradient(120deg, #0b1c26, #122f3a, #1c4a5a);
+        color: #f5f5f5;
+        overflow: hidden;
+      } /* ===== TITLE ===== */
+      .header {
+        position: absolute;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        color: #f5f1e6;
+        font-family: "Times New Roman", Times, serif;
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+        animation: floatGlow infinite;
+      }
+      .header::after {
+        content: "";
+        display: block;
+        width: 60%;
+        height: 2px;
+        margin: 8px auto 0;
+        background: linear-gradient(90deg, transparent, #f5f1e6, transparent);
+        opacity: 0.6;
+      }
+      @keyframes floatGlow {
+        0%,
+        100% {
+          transform: translate(-50%, 0);
+        }
+        50% {
+          transform: translate(-50%, -6px);
+        }
+      } /* ===== LAYOUT ===== */ /* ===== TOGGLE SWITCH ===== */
+      .switch {
+        position: relative;
+        width: 46px;
+        height: 22px;
+      }
+      .switch input {
+        display: none;
+      }
+      .switch .slider {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 22px;
+        transition: 0.4s;
+      }
+      .switch .slider::before {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 2px;
+        bottom: 2px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.4s;
+      }
+      .switch input:checked + .slider {
+        background: #00d4ff;
+      }
+      .switch input:checked + .slider::before {
+        transform: translateX(24px);
+      }
+      .wrapper {
+        height: 100vh;
+        display: flex;
+        padding-top: 80px;
+      }
+      .overlay-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 12px;
+      }
+      .overlay-toggle span {
+        font-family: "Times New Roman", serif;
+        font-size: 18px;
+        opacity: 0.6;
+        transition: 0.3s;
+      }
+      .overlay-toggle span.active {
+        opacity: 1;
+        color: #f5f5dc; /* beige */
+        text-shadow: 0 0 10px rgba(245, 245, 220, 0.6);
+      } /* reuse switch styling */ /* ===== LEFT PANEL ===== */
+      .panel-left {
+        width: 30%;
+        padding: 35px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .explain-box {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
+        padding: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(14px);
+        animation: panelFloat 6s ease-in-out infinite;
+      }
+      .explain-box h3 {
+        color: #f5f1e6;
+        margin-top: 0;
+      }
+      .explain-box p {
+        font-size: 15px;
+        line-height: 1.7;
+        opacity: 0.9;
+      } /* ===== CENTER BODY ===== */
+      .center {
+        width: 40%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+      }
+      .center img {
+        height: 68vh;
+        mix-blend-mode: screen;
+        filter: drop-shadow(0 0 30px rgba(0, 212, 255, 0.3));
+      } /* ===== DOTS ===== */
+      .dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #00ffff;
+        border: 2px solid #ffffff;
+        position: absolute;
+        box-shadow: 0 0 20px #00ffff;
+        cursor: pointer;
+        animation: softPulse 2.5s infinite;
+      }
+      @keyframes softPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+      } /* ===== RIGHT PANEL ===== */
+      .panel-right {
+        width: 30%;
+        padding: 35px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .card-box {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
+        padding: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(14px);
+        display: none;
+        animation: cardReveal 0.6s ease;
+      }
+      @keyframes cardReveal {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .card-box h3 {
+        color: #00d4ff;
+        margin-top: 0;
+      }
+      .card-box p {
+        font-size: 14px;
+        margin: 8px 0;
+      } /* ===== FLOAT ===== */
+      @keyframes panelFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      } /* ===== IMAGE OVERLAY TOGGLE ===== */
+      .image-toggle {
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 18 AddictionAssistant response truncated due to length;
+      }
+      .bar-group {
+        margin-top: 14px;
+      }
+      .bar-label {
+        font-size: 14px;
+        margin-bottom: 4px;
+        opacity: 0.85;
+      }
+      .bar-track {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 8px;
+        transition: width 1.2s ease;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="header">Anatomy Mapping for EEG and BioWell</div>
+    <div class="wrapper">
+      <!-- LEFT -->
+      <div class="panel-left">
+        <div class="explain-box" id="explain">
+          <h3>How to interpret this view</h3>
+          <p>
+            Each highlighted anatomical point represents a physiological or
+            neuro-emotional regulation center derived from EEG and BioWell data.
+          </p>
+          <p>
+            Clicking a point explains its functional role and computed indices
+            on the right.
+          </p>
+        </div>
+      </div>
+      <!-- CENTER -->
+      <div class="center">
+        <img src="anatomy.png" alt="Human Anatomy" />
+        
+        <div class="dot" style="top: 17%; left: 47.6%" onclick="show(0)"></div>
+        <div class="dot" style="top: 33%; left: 48%" onclick="show(1)"></div>
+        <div class="dot" style="top: 38%; left: 48.1%" onclick="show(2)"></div>
+        <div class="dot" style="top: 50%; left: 48.1%" onclick="show(3)"></div>
+        <div class="dot" style="top: 45%; left: 48.1%" onclick="show(4)"></div>
+      </div>
+      <!-- RIGHT -->
+      <div class="panel-right"><div class="card-box" id="card"></div></div>
+    <script>
+/* ===== LOAD DATA ===== */
+const d = JSON.parse(localStorage.getItem("moodData")) || {
+  PR: 0,
+  EEC: 0,
+  PWB: 0,
+};
+
+
+/* ===== DATA MAPS ===== */
+const maps = [
+
+{
+bio:{
+title:"Brain Energy (BioWell)",
+content:[
+"Represents energetic distribution around cranial region",
+"Reflects functional symmetry in bioenergetic field",
+"Associated with vitality and energetic balance",
+"Indicates systemic neural energy stability"
+]
+},
+eeg:{
+title:"Brain & Cortex (EEG)",
+content:[
+"Represents electrical signalling across cerebral cortex",
+"Reflects neural synchronisation patterns",
+"Associated with attention and awareness",
+"Indicates global cortical activation"
+]
+}
+},
+
+{
+bio:{
+title:"Heart & Emotional Field (BioWell)",
+content:[
+"Represents heart-related energy dynamics",
+"Linked to affective regulation mechanisms",
+"Reflects psycho-physiological coherence",
+"Associated with emotional balance"
+]
+},
+eeg:{
+title:"Emotional Processing (EEG)",
+content:[
+"Linked to limbic-cortical interaction",
+"Reflects emotional interpretation and modulation",
+"Associated with affective responsiveness",
+"Indicates neural stability in emotional circuits"
+]
+}
+},
+
+{
+bio:{
+title:"Autonomic Energy Axis (BioWell)",
+content:[
+"Represents stress-related energy distribution",
+"Linked to autonomic nervous system activity",
+"Reflects adaptive physiological regulation",
+"Indicates systemic energetic tension or relaxation"
+]
+},
+eeg:{
+title:"Stress Regulation Network (EEG)",
+content:[
+"Reflects beta activation patterns",
+"Linked to cognitive load and alertness",
+"Associated with adaptive stress response",
+"Indicates neural reactivity"
+]
+}
+},
+
+{
+bio:{
+title:"Psycho-Energetic Alignment (BioWell)",
+content:[
+"Represents systemic energy organisation",
+"Associated with internal balance",
+"Reflects mind–body integration",
+"Indicates regulation efficiency"
+]
+},
+eeg:{
+title:"Cognitive Integration (EEG)",
+content:[
+"Involved in executive control",
+"Supports attention and working memory",
+"Reflects coordination across neural networks",
+"Associated with behavioural regulation"
+]
+}
+},
+
+{
+bio:{
+title:"Vital Energy Reserve (BioWell)",
+content:[
+"Represents global vitality",
+"Linked to organism resilience",
+"Reflects adaptive reserve capacity",
+"Indicates energetic sustainability"
+]
+},
+eeg:{
+title:"Neural Resilience (EEG)",
+content:[
+"Indicates neural adaptability",
+"Reflects oscillatory flexibility",
+"Linked to recovery from stimulation",
+"Associated with long-term stability"
+]
+}
+}
+
+];
+
+
+/* ===== SHOW CARD ===== */
+function show(i){
+
+const bioBox = document.getElementById("explain"); // LEFT
+const eegBox = document.getElementById("card");    // RIGHT
+
+/* LEFT = BIOWELL */
+bioBox.innerHTML =
+`<h3>${maps[i].bio.title}</h3>` +
+maps[i].bio.content.map(x=>`<p>• ${x}</p>`).join("");
+
+/* RIGHT = EEG */
+eegBox.innerHTML =
+`<h3>${maps[i].eeg.title}</h3>` +
+maps[i].eeg.content.map(x=>`<p>• ${x}</p>`).join("");
+
+eegBox.style.display="block";
+
+}
+
+    </script>
+  </body>
+</html>

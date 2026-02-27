@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mood Index Evaluation System</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+/* YOUR ENTIRE ORIGINAL CSS — UNCHANGED */
+ body {
+        font-family: "Segoe UI", sans-serif;
+        padding: 40px;
+        transition: 0.4s;
+      }
+      body.dark {
+        background: linear-gradient(120deg, #e0eafc, #cfdef3);
+        color: #000;
+      }
+      body.light {
+        background: linear-gradient(120deg, #0f2027, #203a43, #2c5364);
+        color: #eaeaea;
+      }
+      .container {
+        max-width: 950px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(12px);
+      }
+      body.dark .container {
+        background: rgba(255, 255, 255, 0.9);
+      }
+      body.light .container {
+        background: rgba(25, 25, 25, 0.92);
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .switch {
+        width: 50px;
+        height: 24px;
+        position: relative;
+      }
+      .switch input {
+        display: none;
+      }
+      .slider {
+        position: absolute;
+        inset: 0;
+        background: #ccc;
+        border-radius: 24px;
+      }
+      .slider:before {
+        content: "";
+        width: 18px;
+        height: 18px;
+        position: absolute;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.4s;
+      }
+      input:checked + .slider {
+        background: #007bff;
+      }
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+      label {
+        font-weight: 600;
+      }
+      select,
+      input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0 18px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      .card {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 14px;
+      }
+      .hidden {
+        display: none;
+      }
+      .index-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+      }
+      .index-item {
+        padding: 14px;
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 600;
+        animation: pop 0.5s ease forwards;
+        opacity: 0;
+      }
+      @keyframes pop {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      body.light .index-item {
+        background: #eef3ff;
+        color: #004085;
+      }
+      body.dark .index-item {
+        background: #1f2a33;
+        color: #9ddcff;
+      } /* ===== SPEEDOMETER ===== */
+      .gauge-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin-top: 20px;
+      }
+      .gauge {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin: auto;
+      }
+      .gauge svg {
+        transform: rotate(-90deg);
+      }
+      .gauge circle {
+        fill: none;
+        stroke-width: 14;
+        stroke-linecap: round;
+      }
+      .gauge .bg {
+        stroke: #ddd;
+      }
+      body.dark .gauge .bg {
+        stroke: #444;
+      }
+      .gauge .progress {
+        stroke-dasharray: 440;
+        stroke-dashoffset: 440;
+        transition: stroke-dashoffset 1.5s ease;
+      }
+      .gauge-value {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        font-weight: 700;
+      }
+      .gauge-value span {
+        font-size: 26px;
+      }
+      .gauge-label {
+        text-align: center;
+        margin-top: 10px;
+        font-weight: 600;
+      }
+
+      .logo-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:40px;              /* space between images */
+    margin-top:30px;
+    margin-bottom:50px;
+    flex-wrap:wrap;        /* responsive on small screens */
+}
+
+.logo-large{
+    max-width:500px;
+    height:auto;
+}
+
+.logo-small{
+    max-width:220px;
+    height:auto;
+}
+</style>
+</head>
+
+<body class="light">
+
+<div class="logo-row">
+
+  <img src="image.png" alt="College Logo" style="height:150px;">
+  <img src="Logo.png" alt="College Logo" style="height:150px;">
+
+</div>
+
+<!-- ================= SECTION 1 ================= -->
+<div id="section1" class="form-section">
+
+<h2>Neuro–Emotional Regulation Study</h2>
+<p><b>Principal Investigator:</b> Rohith M N</p>
+<p><b>Guide:</b> Dr. U B Mahadevaswamy</p>
+<p><b>Institution:</b> JSS Science and Technology University</p>
+
+<button onclick="goToSection(2)">Next</button>
+</div>
+
+<!-- ================= SECTION 2 ================= -->
+<div id="section2" class="form-section hidden">
+
+<h3>Ethical Data Collection</h3>
+
+<p>
+All physiological and emotional data used in this study were collected
+only after obtaining informed consent from the parent or legal guardian.
+</p>
+
+<div style="display:flex; justify-content:center; margin-top:30px;">
+<label style="display:flex; gap:10px; align-items:center;">
+<input type="checkbox" id="consentCheck" onchange="toggleConsentButton()">
+I confirm that parental / guardian consent has been obtained.
+</label>
+</div>
+
+<button id="consentNextBtn" onclick="goToSection(3)" disabled>
+Next
+</button>
+
+</div>
+
+<!-- ================= SECTION 3 ================= -->
+<div id="section3" class="form-section hidden">
+
+<h3>Raga Therapy Session</h3>
+
+<p>The experimental session included exposure to three classical ragas:</p>
+
+<ul>
+<li>Shankarabharanam</li>
+<li>Hamsadhwani</li>
+<li>Bhairavi</li>
+</ul>
+
+<p>
+During each session, both EEG recordings and Bio-Well energy measurements
+were obtained for neuro-physiological and psycho-energetic analysis.
+</p>
+
+<button onclick="openDashboard()">Proceed to Analysis</button>
+
+</div>
+
+<!-- ================= MAIN DASHBOARD ================= -->
+<div id="mainDashboard" class="container hidden">
+
+<div class="header">
+<h2>Neuro–Emotional Mood Index Dashboard</h2>
+<label class="switch">
+<input type="checkbox" onchange="toggleTheme()">
+<span class="slider"></span>
+</label>
+</div>
+
+<label>Select Data Source</label>
+<select id="mode">
+<option value="">-- Select --</option>
+<option value="eeg">EEG Data</option>
+<option value="biowell">Bio-Well Data</option>
+</select>
+
+<label>Upload Excel File</label>
+<input type="file" id="fileInput" accept=".xlsx,.xls" onchange="showDerivedIndices()">
+
+<div id="derivedSection" class="card hidden">
+<h3>Derivable Indices Interpretation</h3>
+
+<table id="indicesTable" style="width:100%; border-collapse:collapse; margin-top:15px;">
+<thead>
+<tr style="background:#007bff;color:white;">
+<th style="padding:10px;border:1px solid #ccc;">Index</th>
+<th style="padding:10px;border:1px solid #ccc;">Healthy Range</th>
+<th style="padding:10px;border:1px solid #ccc;">Actual Value</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+</div>
+
+
+<label>Select Mood Profile</label>
+<select id="moodType">
+<option value="">-- Choose --</option>
+<option value="stress">Stress & Anxiety</option>
+<option value="happiness">Happiness</option>
+<option value="focus">Focus</option>
+<option value="calmness">Calmness</option>
+</select>
+
+<button onclick="processData()">Analyze Mood</button>
+
+<div id="results" class="card hidden">
+<h3>Mood Analysis Results</h3>
+<div id="output" class="gauge-grid"></div>
+
+<button onclick="openAnatomy()" 
+        style="margin-top:20px;background:#20c997">
+Click here to correlate EEG-BioWell
+</button>
+
+<button onclick="downloadReport()" 
+        style="margin-top:12px;background:#28a745">
+Download the report
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+/* ---------- SECTION NAVIGATION ---------- */
+function goToSection(n){
+document.querySelectorAll(".form-section").forEach(s=>s.classList.add("hidden"));
+document.getElementById("section"+n).classList.remove("hidden");
+}
+
+function toggleConsentButton(){
+  const checked = document.getElementById("consentCheck").checked;
+  document.getElementById("consentNextBtn").disabled = !checked;
+}
+
+function openDashboard(){
+document.querySelectorAll(".form-section").forEach(s=>s.classList.add("hidden"));
+document.getElementById("mainDashboard").classList.remove("hidden");
+}
+
+/* ---------- REST OF YOUR ORIGINAL SCRIPT (UNCHANGED) ---------- */
+
+let PR=0,EEC=0,PWB=0;
+
+const healthyRanges = {
+PR:"0.60 – 1.00",
+EEC:"0.50 – 1.00",
+PWB:"0.60 – 1.00",
+stress:"0.00 – 0.30",
+anxiety:"0.00 – 0.35",
+happiness:"0.60 – 1.00",
+focus:"0.55 – 1.00",
+calmness:"0.60 – 1.00",
+emotionalStability:"0.55 – 1.00",
+neuralStability:"0.60 – 1.00",
+autonomicBalance:"0.50 – 1.00"
+};
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+document.body.classList.toggle("dark");
+}
+
+function showDerivedIndices(){
+
+derivedSection.classList.remove("hidden");
+
+readExcel();
+}
+
+
+/* ===============================
+   UNIVERSAL EEG–BIOWELL PARSER
+================================= */
+
+function readExcel(){
+
+    const reader = new FileReader();
+
+    reader.onload = e => {
+
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const row = XLSX.utils.sheet_to_json(sheet)[0];
+
+        if(!row){
+            alert("No data found in Excel.");
+            return;
+        }
+
+        const features = extractFeatures(row);
+
+        computeIndices(features);
+    };
+
+    reader.readAsArrayBuffer(fileInput.files[0]);
+}
+
+function displayIndicesTable(){
+
+const tbody = document.querySelector("#indicesTable tbody");
+tbody.innerHTML = "";
+
+const values = {
+
+"Physiological Regulation (PR)":PR,
+"Energy–Emotion Coherence (EEC)":EEC,
+"Psychological Well-Being (PWB)":PWB,
+
+"Stress Index":1-(0.6*PR+0.4*EEC),
+"Anxiety Level":1-EEC,
+"Happiness Index":0.7*EEC+0.3*PWB,
+"Focus Index":(PR+EEC)/2,
+"Calmness Index":(PR+EEC+PWB)/3,
+"Emotional Stability":EEC,
+"Neural Stability":PR,
+"Autonomic Balance":EEC
+};
+
+Object.entries(values).forEach(([name,val])=>{
+
+val = Math.max(0,Math.min(1,val));
+
+let range="—";
+
+if(name.includes("PR")) range=healthyRanges.PR;
+else if(name.includes("EEC")) range=healthyRanges.EEC;
+else if(name.includes("PWB")) range=healthyRanges.PWB;
+else if(name.includes("Stress")) range=healthyRanges.stress;
+else if(name.includes("Anxiety")) range=healthyRanges.anxiety;
+else if(name.includes("Happiness")) range=healthyRanges.happiness;
+else if(name.includes("Focus")) range=healthyRanges.focus;
+else if(name.includes("Calmness")) range=healthyRanges.calmness;
+else if(name.includes("Emotional")) range=healthyRanges.emotionalStability;
+else if(name.includes("Neural")) range=healthyRanges.neuralStability;
+else if(name.includes("Autonomic")) range=healthyRanges.autonomicBalance;
+
+tbody.innerHTML += `
+<tr>
+<td style="padding:10px;border:1px solid #ccc;">${name}</td>
+<td style="padding:10px;border:1px solid #ccc;">${range}</td>
+<td style="padding:10px;border:1px solid #ccc;font-weight:bold;">
+${val.toFixed(3)}
+</td>
+</tr>`;
+});
+
+}
+
+/* ===============================
+   FEATURE EXTRACTION ENGINE
+================================= */
+
+function extractFeatures(row){
+
+    const detected = {};
+
+    const keys = Object.keys(row);
+
+    keys.forEach(key => {
+
+        const lower = key.toLowerCase();
+
+        // EEG detection
+        if(lower.includes("alpha"))
+            detected.alpha = parseFloat(row[key]) || 0;
+
+        if(lower.includes("beta"))
+            detected.beta = parseFloat(row[key]) || 0;
+
+        if(lower.includes("theta"))
+            detected.theta = parseFloat(row[key]) || 0;
+
+        if(lower.includes("delta"))
+            detected.delta = parseFloat(row[key]) || 0;
+
+        if(lower.includes("entropy"))
+            detected.entropy = parseFloat(row[key]) || 0;
+
+        // BioWell detection
+        if(lower.includes("stress"))
+            detected.stress = parseFloat(row[key]) || 0;
+
+        if(lower.includes("energy"))
+            detected.energy = parseFloat(row[key]) || 0;
+
+        if(lower.includes("heart"))
+            detected.heart = parseFloat(row[key]) || 0;
+
+        if(lower.includes("balance"))
+            detected.balance = parseFloat(row[key]) || 0;
+
+        if(lower.includes("chakra"))
+            detected.chakra = parseFloat(row[key]) || 0;
+
+    });
+
+    return detected;
+}
+
+/* ===============================
+   INDEX COMPUTATION ENGINE
+================================= */
+
+function computeIndices(f){
+
+    /* ---------- EEG MODE ---------- */
+    if(mode.value === "eeg"){
+
+        const A = f.alpha ?? 0;
+        const B = f.beta ?? 0;
+        const T = f.theta ?? 0;
+        const D = f.delta ?? 0;
+        const E = f.entropy ?? 0;
+
+        PR  = 0.6 * (A / (B + 0.01)) + 0.4 * (1 - E);
+        EEC = 0.5 * (A / (A + B + 0.01)) + 0.5 * T;
+        PWB = 0.6 * A + 0.4 * (1 - D);
+    }
+
+    /* ---------- BIOWELL MODE ---------- */
+    if(mode.value === "biowell"){
+
+        const S = f.stress ?? 0;
+        const NE = f.energy ?? 0;
+        const HE = f.heart ?? 0;
+        const EB = f.balance ?? 0;
+        const C = f.chakra ?? 0;
+
+        PR  = 0.5 * (1 - S) + 0.3 * NE + 0.2 * HE;
+        EEC = 0.6 * C + 0.4 * EB;
+        PWB = 0.5 * C + 0.5 * EB;
+    }
+
+    /* Clamp */
+    PR  = clamp(PR);
+    EEC = clamp(EEC);
+    PWB = clamp(PWB);
+
+    console.log("Computed Indices:", {PR, EEC, PWB});
+
+    displayIndicesTable();
+}
+
+function clamp(val){
+    if(isNaN(val)) return 0;
+    return Math.max(0, Math.min(1, val));
+}
+
+
+function createGauge(label, value, color){
+    const radius = 70;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference * (1 - value);
+
+    return `
+    <div>
+        <div class="gauge">
+            <svg width="180" height="180">
+                <circle class="bg" cx="90" cy="90" r="${radius}" />
+                <circle class="progress" cx="90" cy="90" r="${radius}"
+                    style="stroke:${color};
+                           stroke-dasharray:${circumference};
+                           stroke-dashoffset:${circumference};">
+                </circle>
+            </svg>
+            <div class="gauge-value">
+                <span>${value.toFixed(2)}</span>
+            </div>
+        </div>
+        <div class="gauge-label">${label}</div>
+    </div>
+    `;
+}
+
+function animateGauges(){
+    document.querySelectorAll(".progress").forEach(circle=>{
+        const dash = circle.style.strokeDasharray;
+        const val = circle.parentElement.parentElement
+                    .querySelector(".gauge-value span").innerText;
+        circle.style.strokeDashoffset = dash * (1 - val);
+    });
+}
+
+function processData(){
+let html = "";
+
+if(moodType.value === "stress"){
+html += createGauge("Stress Index", 1-(0.6*PR+0.4*EEC), "#dc3545");
+html += createGauge("Anxiety Level", 1-EEC, "#fd7e14");
+html += createGauge("Neural Stability", PR, "#17a2b8");
+html += createGauge("Autonomic Balance", EEC, "#28a745");
+}
+
+if(moodType.value === "happiness"){
+html += createGauge("Happiness", 0.7*EEC+0.3*PWB, "#28a745");
+html += createGauge("Emotional Positivity", EEC, "#20c997");
+html += createGauge("Mood Elevation", PWB, "#007bff");
+html += createGauge("Affective Balance", (EEC+PWB)/2, "#6610f2");
+}
+
+if(moodType.value === "focus"){
+html += createGauge("Focus", (PR+EEC)/2, "#007bff");
+html += createGauge("Cognitive Readiness", PR, "#17a2b8");
+html += createGauge("Attention Stability", EEC, "#20c997");
+html += createGauge("Mental Fatigue", 1-PR, "#ffc107");
+}
+
+if(moodType.value === "calmness"){
+html += createGauge("Calmness", (PR+EEC+PWB)/3, "#28a745");
+html += createGauge("Relaxation", PR, "#20c997");
+html += createGauge("Emotional Stability", EEC, "#17a2b8");
+html += createGauge("Neural Regularity", 1-PR, "#6f42c1");
+}
+
+output.innerHTML = html;
+results.classList.remove("hidden");
+
+setTimeout(animateGauges,100);
+}
+
+const indices=[
+"Physiological Regulation (PR)","Energy–Emotion Coherence (EEC)",
+"Psychological Well-Being (PWB)","Stress Index","Anxiety Level",
+"Happiness Index","Emotional Positivity","Focus Index",
+"Cognitive Readiness","Attention Stability","Calmness Index",
+"Emotional Stability","Neural Stability","Neural Irregularity",
+"Autonomic Balance","Mood Volatility"
+];
+
+function openAnatomy(){
+
+if(PR===0 && EEC===0 && PWB===0){
+alert("Please analyze mood first");
+return;
+}
+
+const data = {
+mode: mode.value,
+PR: PR,
+EEC: EEC,
+PWB: PWB
+};
+
+localStorage.setItem("moodData", JSON.stringify(data));
+
+window.open("anatomy.html","_blank");
+}
+
+async function downloadReport(){
+
+if(PR===0 && EEC===0 && PWB===0){
+alert("Analyze mood first");
+return;
+}
+
+const { jsPDF } = window.jspdf;
+const pdf = new jsPDF();
+
+pdf.setFont("Times","Bold");
+pdf.setFontSize(18);
+pdf.text("Mood Index Evaluation Report",105,18,{align:"center"});
+
+pdf.setFont("Times","Normal");
+pdf.setFontSize(11);
+pdf.text("Generated: "+new Date().toLocaleString(),105,26,{align:"center"});
+
+let y = 40;
+
+/* helper */
+function bar(label,value){
+value = Math.max(0,Math.min(1,value));
+const w = 120 * value;
+
+let color=[40,167,69];
+if(value>0.7) color=[220,53,69];
+else if(value>0.4) color=[255,193,7];
+
+pdf.text(`${label} (${value.toFixed(2)})`,14,y);
+pdf.setFillColor(220,220,220);
+pdf.rect(14,y+2,120,5,"F");
+
+pdf.setFillColor(...color);
+pdf.rect(14,y+2,w,5,"F");
+
+y+=12;
+}
+
+/* sections */
+pdf.setFont("Times","Bold");
+pdf.text("Stress & Anxiety",14,y); y+=6;
+pdf.setFont("Times","Normal");
+bar("Stress Index",1-(0.6*PR+0.4*EEC));
+bar("Anxiety Level",1-EEC);
+bar("Neural Stability",PR);
+bar("Autonomic Balance",EEC);
+
+pdf.setFont("Times","Bold");
+pdf.text("Happiness",14,y); y+=6;
+pdf.setFont("Times","Normal");
+bar("Happiness",0.7*EEC+0.3*PWB);
+bar("Emotional Positivity",EEC);
+bar("Mood Elevation",PWB);
+bar("Affective Balance",(EEC+PWB)/2);
+
+pdf.save("Mood_Index_Report.pdf");
+}
+
+
+</script>
+</body>
+</html>
